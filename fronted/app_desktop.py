@@ -181,10 +181,20 @@ class AppFinanzas(ctk.CTk):
             height=40
         )
         self.btn_tabla.pack(padx=20, pady=10)
-        #Self ruta excel
+
+        #Antiaguo restaurado:
+        self.frame_tabla = ctk.CTkScrollableFrame(self, height=180, orientation='vertical')
+        #---Mantenimiento:---
         #Declaramos FRAME_TABLA y tambien esto permite hacer Scroll para mostrar la empresa en su selección:
-        self.frame_tabla = ctk.CTkScrollableFrame(self, height=180)
-        
+        self.frame_tabla_horizontal = ctk.CTkScrollableFrame(
+            self.frame_tabla, 
+            orientation="horizontal", 
+            height=450, # Esto de aquí es autoajustable:
+            fg_color="transparent"
+        )
+        self.frame_tabla_horizontal.pack(fill="both", expand=True)
+        #---fin del mantenimiento:
+
         #Elemento para exportar a Excel (nuevo)
         self.btn_excel = ctk.CTkButton(
             self, 
@@ -228,7 +238,7 @@ class AppFinanzas(ctk.CTk):
     def mostrar_tabla_numerica(self):
         try:
             # 0- Se limpia cualquier consulta previa
-            for widget in self.frame_tabla.winfo_children():
+            for widget in self.frame_tabla_horizontal.winfo_children():
                 widget.destroy()
                 
             # 1- Seleccionamos la empresa usando el Combobox de empresa 1: 
@@ -249,11 +259,11 @@ class AppFinanzas(ctk.CTk):
             ratios_actuales = list(datos_empresa[año_referencia].keys())
 
             # 3- Mostramos el encabezado de la tabla: título/ratio/años
-            lbl_head_ratio_date = ctk.CTkLabel(self.frame_tabla, text="Métrica/Ratio", font=ctk.CTkFont(weight="bold"), anchor="w")
+            lbl_head_ratio_date = ctk.CTkLabel(self.frame_tabla_horizontal, text="Métrica/Ratio", font=ctk.CTkFont(weight="bold"), anchor="w")
             lbl_head_ratio_date.grid(row=0, column=0, padx=0, pady=5, sticky="w")
 
             for col_idx, año in enumerate(años_ordenados, start=1):
-                lbl_hdr_año = ctk.CTkLabel(self.frame_tabla, text=str(año), font=ctk.CTkFont(weight="bold"))
+                lbl_hdr_año = ctk.CTkLabel(self.frame_tabla_horizontal, text=str(año), font=ctk.CTkFont(weight="bold"))
                 lbl_hdr_año.grid(row=0, column=col_idx, padx=15, pady=5)
             
             # 4- CUERPO DE LA TABLA:
@@ -264,7 +274,7 @@ class AppFinanzas(ctk.CTk):
                 de la empresa.
             """
             for row_idx, ratio in enumerate(ratios_actuales, start=1):
-                lbl_nombre_ratio = ctk.CTkLabel(self.frame_tabla, text=ratio, anchor="w")
+                lbl_nombre_ratio = ctk.CTkLabel(self.frame_tabla_horizontal, text=ratio, anchor="w")
                 lbl_nombre_ratio.grid(row=row_idx, column=0, padx=10, pady=2, sticky="w")
 
                 for col_idx, año in enumerate(años_ordenados, start=1):
@@ -279,7 +289,7 @@ class AppFinanzas(ctk.CTk):
                     else:
                         valor_texto = f"{valor/1_000_000:.1f}M" if valor != 0 else "0.0M"
                     
-                    lbl_valor = ctk.CTkLabel(self.frame_tabla, text=valor_texto)
+                    lbl_valor = ctk.CTkLabel(self.frame_tabla_horizontal, text=valor_texto)
                     lbl_valor.grid(row=row_idx, column=col_idx, padx=15, pady=2)
 
             self.lbl_estado.configure(text=f"🗸, Tabla histórica de {empresa_activa} cargada con éxito", text_color="#2ca02c")
