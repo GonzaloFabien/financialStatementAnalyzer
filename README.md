@@ -8,7 +8,7 @@ Nota del día: si los archivos de la SMV presentan fallas, puedes depurarlos y r
 -Solo es necesario cambiar el nombre del arhcivo 'buenaventura' por el nombre de los archivos que quieres iterar, en xml, luego pegalo en tu consola.
 
 for anio in {2012..2025}; do
-  [ -f "buenaventura${anio}.xml" ] && tr -d '\000' < "buenaventura${anio}.xml" | iconv -f WINDOWS-1252 -t UTF-8 -c > "buenaventura${anio}.xml.tmp" && mv "buenaventura${anio}.xml.tmp" "buenaventura${anio}.xml"
+  [ -f "cerro_verde${anio}.xml" ] && tr -d '\000' < "cerro_verde${anio}.xml" | iconv -f WINDOWS-1252 -t UTF-8 -c > "cerro_verde${anio}.xml.tmp" && mv "cerro_verde${anio}.xml.tmp" "cerro_verde${anio}.xml"
 done
 
 
