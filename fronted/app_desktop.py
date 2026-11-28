@@ -4,6 +4,7 @@ import customtkinter as ctk
 import subprocess
 import matplotlib.pyplot as plt
 import pandas as pd
+from tkinter import ttk
 
 #Variables básicas:
 ctk.set_appearance_mode("dark")
@@ -21,7 +22,8 @@ COLORES = {
     "exito": "#00C805",           
     "exito_hover": "#009E04",
     "texto_principal": "#E0E3EB",
-    "texto_secundario": "#787B86"
+    "texto_secundario": "#787B86",
+    "texto_error" : "#d32f2f"
 
 }
 
@@ -47,6 +49,10 @@ valores_a_mostrar = [
 ]
 
 #---------------------------------------------------------------------------------
+
+
+
+
 
 #Iniciación de la aplicación de escritorio:
 class AppFinanzas(ctk.CTk):
@@ -182,8 +188,8 @@ class AppFinanzas(ctk.CTk):
         )
         self.btn_tabla.pack(padx=20, pady=10)
 
-        #Antiaguo restaurado:
-        self.frame_tabla = ctk.CTkScrollableFrame(self, height=180, orientation='vertical')
+        #Cambio a ---TreeView---
+        self.frame_tabla = ctk.CTkFrame(self, fg_color=COLORES["color_fondo_panel"])
         #---Mantenimiento:---
         #Declaramos FRAME_TABLA y tambien esto permite hacer Scroll para mostrar la empresa en su selección:
         self.frame_tabla_horizontal = ctk.CTkScrollableFrame(
@@ -214,6 +220,9 @@ class AppFinanzas(ctk.CTk):
                     return json.load(archivo)
             return None
     
+
+
+
     #Lanza o ejecuta al reporte.py:
     def lanzar_motor_grafico(self):
         try:
@@ -237,16 +246,49 @@ class AppFinanzas(ctk.CTk):
     
     def mostrar_tabla_numerica(self):
         try:
-            # 0- Se limpia cualquier consulta previa
-            for widget in self.frame_tabla_horizontal.winfo_children():
-                widget.destroy()
+            # -1 - Paso menos -1, simplemento diseño de la tabla:--------------------------------------------------------
+            #---Diseño de tabla a mostrar mediante TreeView:
+            self.frame_tabla = ctk.CTkFrame(self, fg_color=COLORES["color_fondo_panel"])
+
+            # Configuramos el estilo oscuro para que combine con tu app
+            style = ttk.Style()
+            style.theme_use("default")
+            style.configure("Treeview",
+                            background=COLORES["color_fondo_panel"],
+                            foreground=COLORES["texto_principal"],
+                            rowheight=28,
+                            fieldbackground=COLORES["color_fondo_panel"],
+                            borderwidth=0,
+                            font=("Arial", 11))
+            style.configure("Treeview.Heading",
+                            background=COLORES["empresa_2"],
+                            foreground=COLORES["texto_principal"],
+                            font=("Arial", 11, "bold"),
+                            relief="flat")
+            style.map("Treeview", background=[("selected", COLORES["empresa_1_hover"])])
+            # Creamos la tabla y sus dos barras de desplazamiento para hacer SCroll tanto derecho y o izquierda:
+            self.tabla_tree = ttk.Treeview(self.frame_tabla, show="headings")
+            scroll_y = ctk.CTkScrollbar(self.frame_tabla, orientation="vertical", command=self.tabla_tree.yview)
+            scroll_x = ctk.CTkScrollbar(self.frame_tabla, orientation="horizontal", command=self.tabla_tree.xview)
+            self.tabla_tree.configure(yscrollcommand=scroll_y.set, xscrollcommand=scroll_x.set)
+            # Ubicamos todo usando grid dentro de frame_tabla
+            self.frame_tabla.grid_rowconfigure(0, weight=1)
+            self.frame_tabla.grid_columnconfigure(0, weight=1)
+            #separación de datos:
+            self.tabla_tree.grid(row=0, column=0, sticky="nsew")
+            scroll_y.grid(row=0, column=1, sticky="ns")
+            scroll_x.grid(row=1, column=0, sticky="ew")
+            #Fin de la configuración del diseño---------------- y de la tabla Scroll, (lo de arriba fue configurado con IA, por ser diseño)----
+
+            # 0- Se limpia cualquier consulta previa (cambio a tabla_tree)
+            self.tabla_tree.delete(*self.tabla_tree.get_children())
                 
             # 1- Seleccionamos la empresa usando el Combobox de empresa 1: 
             empresa_activa = self.combo_empresa.get()
             datos_empresa = self.base_datos.get(empresa_activa, {})
 
             if not datos_empresa:
-                self.lbl_estado.configure(text=f"No se encuentran datos para {empresa_activa}", text_color="#d32f2f")
+                self.lbl_estado.configure(text=f"No se encuentran datos para {empresa_activa}", text_color= COLORES['texto_error'])
                 return
             
             # 2- Ordenamos cronológicamente los años de la empresa actual
@@ -255,45 +297,51 @@ class AppFinanzas(ctk.CTk):
             self.frame_tabla.pack(padx=20, pady=10, fill="both", expand=True)
 
             # CORRECCIÓN CLAVE: Extraer los ratios dinámicamente usando el primer año YA ORDENADO de esta empresa
-            año_referencia = años_ordenados[0]
+            año_referencia = años_ordenados[0] #Del primer año se mostraran todos los tags
             ratios_actuales = list(datos_empresa[año_referencia].keys())
 
-            # 3- Mostramos el encabezado de la tabla: título/ratio/años
-            lbl_head_ratio_date = ctk.CTkLabel(self.frame_tabla_horizontal, text="Métrica/Ratio", font=ctk.CTkFont(weight="bold"), anchor="w")
-            lbl_head_ratio_date.grid(row=0, column=0, padx=0, pady=5, sticky="w")
 
-            for col_idx, año in enumerate(años_ordenados, start=1):
-                lbl_hdr_año = ctk.CTkLabel(self.frame_tabla_horizontal, text=str(año), font=ctk.CTkFont(weight="bold"))
-                lbl_hdr_año.grid(row=0, column=col_idx, padx=15, pady=5)
-            
-            # 4- CUERPO DE LA TABLA:
+            #2-A Actualización; Definimos columnas: 
+            columnas = ["Métrica/Ratio"] + [str(año) for año in años_ordenados]
+            self.tabla_tree['columns'] = columnas
+
+            #2-B Configuración del ancho de la columna, clave para activar el scroll horizontal:
+            self.tabla_tree.heading("Métrica/Ratio", text="Métrica/Ratio", anchor="w")
+            self.tabla_tree.column("Métrica/Ratio", width=210, minwidth=180, anchor="w", stretch=False)
+
+            for año in años_ordenados:
+                col_str = str(año)
+                self.tabla_tree.heading(col_str, text=col_str, anchor="e")
+                self.tabla_tree.column(col_str, width=95, minwidth=80, anchor="e", stretch=False)
+
+
+            #4- CUERPO DE LA TABLA:
             """ 
                 Renderizamos usando 'valores_a_mostrar' en vez de 'ratios_actuales',
                 si quieres mostrar TODOS los tags disponibles puedes utilizar 'valores_a_mostrar'
                 el cual es una lista de diccionario con todo los datos del JSON para el primera año
                 de la empresa.
             """
-            for row_idx, ratio in enumerate(ratios_actuales, start=1):
-                lbl_nombre_ratio = ctk.CTkLabel(self.frame_tabla_horizontal, text=ratio, anchor="w")
-                lbl_nombre_ratio.grid(row=row_idx, column=0, padx=10, pady=2, sticky="w")
-
-                for col_idx, año in enumerate(años_ordenados, start=1):
-                    # Buscamos de forma segura en el año correspondiente
+            #4- Insertamos los datos fila por fila:
+            for ratio in ratios_actuales:
+                fila_valores = [ratio]
+                for año in años_ordenados:
                     valor = datos_empresa[año].get(ratio, 0)
 
-                    # Formateo de datos corregido para decimales y millones
-                    if abs(valor) <= 4.0 and valor != 0:
+                    #Condicional Express
+                    if abs(valor) <=4.0 and valor != 0:
                         valor_texto = f"{valor:.1%}"
                     elif abs(valor) < 300:
                         valor_texto = f"{valor:.1f}%" if valor != 0 else "0.0%"
                     else:
                         valor_texto = f"{valor/1_000_000:.1f}M" if valor != 0 else "0.0M"
-                    
-                    lbl_valor = ctk.CTkLabel(self.frame_tabla_horizontal, text=valor_texto)
-                    lbl_valor.grid(row=row_idx, column=col_idx, padx=15, pady=2)
 
-            self.lbl_estado.configure(text=f"🗸, Tabla histórica de {empresa_activa} cargada con éxito", text_color="#2ca02c")
+                    fila_valores.append(valor_texto) 
 
+                self.tabla_tree.insert("", "end", values=fila_valores) 
+            #Mensaje por exito de la tabla
+            self.lbl_estado.configure(text=f"🗸 Tabla histórica de {empresa_activa} cargada con éxito", text_color= COLORES["exito"])
+            
         except Exception as e:
             self.lbl_estado.configure(text=f"Error al cargar la tabla: {str(e)}", text_color="#d32f2f")
 
