@@ -190,16 +190,42 @@ class AppFinanzas(ctk.CTk):
 
         #Cambio a ---TreeView---
         self.frame_tabla = ctk.CTkFrame(self, fg_color=COLORES["color_fondo_panel"])
-        #---Mantenimiento:---
-        #Declaramos FRAME_TABLA y tambien esto permite hacer Scroll para mostrar la empresa en su selección:
-        self.frame_tabla_horizontal = ctk.CTkScrollableFrame(
-            self.frame_tabla, 
-            orientation="horizontal", 
-            height=450, # Esto de aquí es autoajustable:
-            fg_color="transparent"
-        )
-        self.frame_tabla_horizontal.pack(fill="both", expand=True)
-        #---fin del mantenimiento:
+
+        
+    # -1 - Paso menos -1, simplemento diseño de la tabla:--------------------------------------------------------
+        #---Diseño de tabla a mostrar mediante TreeView:
+        self.frame_tabla = ctk.CTkFrame(self, fg_color=COLORES["color_fondo_panel"])
+
+        # Configuramos el estilo oscuro para que combine con tu app
+        style = ttk.Style()
+        style.theme_use("default")
+        style.configure("Treeview",
+                        background=COLORES["color_fondo_panel"],
+                        foreground=COLORES["texto_principal"],
+                        rowheight=28,
+                        fieldbackground=COLORES["color_fondo_panel"],
+                        borderwidth=0,
+                        font=("Arial", 11))
+        style.configure("Treeview.Heading",
+                        background=COLORES["empresa_2"],
+                        foreground=COLORES["texto_principal"],
+                        font=("Arial", 11, "bold"),
+                        relief="flat")
+        style.map("Treeview", background=[("selected", COLORES["empresa_1_hover"])])
+        # Creamos la tabla y sus dos barras de desplazamiento para hacer SCroll tanto derecho y o izquierda:
+        self.tabla_tree = ttk.Treeview(self.frame_tabla, show="headings")
+        scroll_y = ctk.CTkScrollbar(self.frame_tabla, orientation="vertical", command=self.tabla_tree.yview)
+        scroll_x = ctk.CTkScrollbar(self.frame_tabla, orientation="horizontal", command=self.tabla_tree.xview)
+        self.tabla_tree.configure(yscrollcommand=scroll_y.set, xscrollcommand=scroll_x.set)
+        # Ubicamos todo usando grid dentro de frame_tabla
+        self.frame_tabla.grid_rowconfigure(0, weight=1)
+        self.frame_tabla.grid_columnconfigure(0, weight=1)
+        #separación de datos:
+        self.tabla_tree.grid(row=0, column=0, sticky="nsew")
+        scroll_y.grid(row=0, column=1, sticky="ns")
+        scroll_x.grid(row=1, column=0, sticky="ew")
+        #Fin de la configuración del diseño---------------- y de la tabla Scroll, (lo de arriba fue configurado con IA, por ser diseño)----
+
 
         #Elemento para exportar a Excel (nuevo)
         self.btn_excel = ctk.CTkButton(
@@ -246,40 +272,7 @@ class AppFinanzas(ctk.CTk):
     
     def mostrar_tabla_numerica(self):
         try:
-            # -1 - Paso menos -1, simplemento diseño de la tabla:--------------------------------------------------------
-            #---Diseño de tabla a mostrar mediante TreeView:
-            self.frame_tabla = ctk.CTkFrame(self, fg_color=COLORES["color_fondo_panel"])
-
-            # Configuramos el estilo oscuro para que combine con tu app
-            style = ttk.Style()
-            style.theme_use("default")
-            style.configure("Treeview",
-                            background=COLORES["color_fondo_panel"],
-                            foreground=COLORES["texto_principal"],
-                            rowheight=28,
-                            fieldbackground=COLORES["color_fondo_panel"],
-                            borderwidth=0,
-                            font=("Arial", 11))
-            style.configure("Treeview.Heading",
-                            background=COLORES["empresa_2"],
-                            foreground=COLORES["texto_principal"],
-                            font=("Arial", 11, "bold"),
-                            relief="flat")
-            style.map("Treeview", background=[("selected", COLORES["empresa_1_hover"])])
-            # Creamos la tabla y sus dos barras de desplazamiento para hacer SCroll tanto derecho y o izquierda:
-            self.tabla_tree = ttk.Treeview(self.frame_tabla, show="headings")
-            scroll_y = ctk.CTkScrollbar(self.frame_tabla, orientation="vertical", command=self.tabla_tree.yview)
-            scroll_x = ctk.CTkScrollbar(self.frame_tabla, orientation="horizontal", command=self.tabla_tree.xview)
-            self.tabla_tree.configure(yscrollcommand=scroll_y.set, xscrollcommand=scroll_x.set)
-            # Ubicamos todo usando grid dentro de frame_tabla
-            self.frame_tabla.grid_rowconfigure(0, weight=1)
-            self.frame_tabla.grid_columnconfigure(0, weight=1)
-            #separación de datos:
-            self.tabla_tree.grid(row=0, column=0, sticky="nsew")
-            scroll_y.grid(row=0, column=1, sticky="ns")
-            scroll_x.grid(row=1, column=0, sticky="ew")
-            #Fin de la configuración del diseño---------------- y de la tabla Scroll, (lo de arriba fue configurado con IA, por ser diseño)----
-
+            
             # 0- Se limpia cualquier consulta previa (cambio a tabla_tree)
             self.tabla_tree.delete(*self.tabla_tree.get_children())
                 
