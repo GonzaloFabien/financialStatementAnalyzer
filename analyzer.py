@@ -52,6 +52,10 @@ def extraer_source_data_f1(root_empresa, año_a_analizar):
         'CurrentAssets': buscar_elemento('CurrentAssets', instant_id, root_empresa) or buscar_elemento('AssetsCurrent', instant_id, root_empresa),        
         'Inventories': buscar_elemento('Inventories', instant_id, root_empresa) or buscar_elemento('InventoryNet', instant_id, root_empresa),        
         'CurrentLiabilities': buscar_elemento('CurrentLiabilities', instant_id, root_empresa) or buscar_elemento('LiabilitiesCurrent', instant_id, root_empresa),
+        'TotalTradeCurrentAccoutnReceivables' : buscar_elemento('TradeAndOtherCurrentReceivables', instant_id, root_empresa), #este segmento represetna, cuentas por cobrar comerciales, relaciondaas, otros, creditos fiscales
+        'CurrentBiologicalAssets' : buscar_elemento('CurrentBiologicalAssets', instant_id, root_empresa ),
+        'OtherCurrentAssets' : buscar_elemento('OtherCurrentNonfinancialAssets', instant_id, root_empresa),
+        'CurrentFinancialLiabilities' :buscar_elemento('OtherCurrentFinancialLiabilities', instant_id, root_empresa),
 
         # --- Cuentas del EEFF Flujos de Efectivo  (IFRS)
             #-Flujo de Operación:
@@ -74,7 +78,7 @@ def calcular_ratios_de_extraer_source_data_f2(diccionario_fuente_generado):
     current_assets = limpiar_valor(diccionario_fuente_generado['CurrentAssets'])
     inventories = limpiar_valor(diccionario_fuente_generado['Inventories']) 
     current_liabilities = limpiar_valor(diccionario_fuente_generado['CurrentLiabilities'])
-    cashAndCashEquivalents = limpiar_valor(diccionario_fuente_generado['CashAndCashEquivalents']) 
+    cash_and_cash_equivalents = limpiar_valor(diccionario_fuente_generado['CashAndCashEquivalents']) 
     gross_profit = limpiar_valor(diccionario_fuente_generado['GrossProfit'])
     administrative_expenses = limpiar_valor(diccionario_fuente_generado['AdministrativeExpenses'])
     selling_expenses = limpiar_valor(diccionario_fuente_generado['SallingExpenses'])
@@ -88,6 +92,11 @@ def calcular_ratios_de_extraer_source_data_f2(diccionario_fuente_generado):
     purchase_property_plant_equipment = limpiar_valor(diccionario_fuente_generado['PurchaseOfPropertyPlantAndEquipment'])
     purchase_of_intangible = limpiar_valor(diccionario_fuente_generado['PurchaseOfIntangibleAssets'])
     cash_flow_from_operation_activities = limpiar_valor(diccionario_fuente_generado['CashFlowFromOperatingActivities'])
+    total_account_receivables = limpiar_valor(diccionario_fuente_generado['TotalTradeCurrentAccoutnReceivables'])
+    current_biological_assets = limpiar_valor(diccionario_fuente_generado['CurrentBiologicalAssets'])
+    other_current_assets = limpiar_valor(diccionario_fuente_generado['OtherCurrentAssets'])
+    current_financial_liabilities = limpiar_valor(diccionario_fuente_generado['CurrentFinancialLiabilities'])
+    
 
     
     #-----------------Test: para ver las variables año a año:--------------
@@ -128,11 +137,21 @@ def calcular_ratios_de_extraer_source_data_f2(diccionario_fuente_generado):
         'Equity': equity,
         'Liabilities' : liabilities,
         'Assets' : assets,
-        'CashAndCashEquivalents': cashAndCashEquivalents,
+        'Cash And Equivalents': cash_and_cash_equivalents,
+        'Total Accounts Receivables' : total_account_receivables if total_account_receivables != None else 0,
+        'Inventories' : inventories,
+        'Current Biological Assets' : current_biological_assets if current_biological_assets !=None else 0,
+        'Other Current Assets' : other_current_assets if other_current_assets != None else 0,
+        'Current Assets' : current_assets,
+        'Current Financial Liabilities' : current_financial_liabilities if current_financial_liabilities!= None else 0,
+        'Current Liabilities' : current_liabilities,
+
+        #Relacionadas con ratios:
+        'Net Working Capital f1' : (current_assets - cash_and_cash_equivalents), #Agregar las inversiones securities. 
         'Net Margin': (net_income / revenue) if revenue > 0 else 0,
         'ROE': (net_income / equity) if equity > 0 else 0,
         'ROA': (net_income / assets) if assets > 0 else 0,
-        'Cash Ratio': (cashAndCashEquivalents/current_assets) if current_assets > 0 else 0,
+        'Cash Ratio': (cash_and_cash_equivalents/current_assets) if current_assets > 0 else 0,
         'Current Ratio': (assets/ liabilities) if liabilities > 0 else 0,
         'Debt Asset Ratio': (liabilities / assets   ) if assets > 0 else 0,
         'Quick Ratio': (current_assets - inventories) / current_liabilities if current_liabilities > 0 else 0
