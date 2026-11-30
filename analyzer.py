@@ -56,6 +56,7 @@ def extraer_source_data_f1(root_empresa, año_a_analizar):
         'CurrentBiologicalAssets' : buscar_elemento('CurrentBiologicalAssets', instant_id, root_empresa ),
         'OtherCurrentAssets' : buscar_elemento('OtherCurrentNonfinancialAssets', instant_id, root_empresa),
         'CurrentFinancialLiabilities' :buscar_elemento('OtherCurrentFinancialLiabilities', instant_id, root_empresa),
+        'Depreciation&Amortisation': buscar_elemento('AdjustmentsForDepreciationAndAmortisationExpense', instant_id, root_empresa),
 
         # --- Cuentas del EEFF Flujos de Efectivo  (IFRS)
             #-Flujo de Operación:
@@ -96,6 +97,7 @@ def calcular_ratios_de_extraer_source_data_f2(diccionario_fuente_generado):
     current_biological_assets = limpiar_valor(diccionario_fuente_generado['CurrentBiologicalAssets'])
     other_current_assets = limpiar_valor(diccionario_fuente_generado['OtherCurrentAssets'])
     current_financial_liabilities = limpiar_valor(diccionario_fuente_generado['CurrentFinancialLiabilities'])
+    depreciation_and_amortisation = limpiar_valor(diccionario_fuente_generado['Depreciation&Amortisation'])
     
 
     
@@ -145,6 +147,7 @@ def calcular_ratios_de_extraer_source_data_f2(diccionario_fuente_generado):
         'Current Assets' : current_assets,
         'Current Financial Liabilities' : current_financial_liabilities if current_financial_liabilities!= None else 0,
         'Current Liabilities' : current_liabilities,
+        'Depreciation & Amortisation exp' : depreciation_and_amortisation if depreciation_and_amortisation != None else 0,
 
         #Relacionadas con ratios:
         'Net Working Capital f1' : (current_assets - cash_and_cash_equivalents), #Agregar las inversiones securities. 
