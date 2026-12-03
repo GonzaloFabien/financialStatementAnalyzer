@@ -56,14 +56,15 @@ def extraer_source_data_f1(root_empresa, año_a_analizar):
         'CurrentBiologicalAssets' : buscar_elemento('CurrentBiologicalAssets', instant_id, root_empresa ),
         'OtherCurrentAssets' : buscar_elemento('OtherCurrentNonfinancialAssets', instant_id, root_empresa),
         'CurrentFinancialLiabilities' :buscar_elemento('OtherCurrentFinancialLiabilities', instant_id, root_empresa),
-        'Depreciation&Amortisation': buscar_elemento('AdjustmentsForDepreciationAndAmortisationExpense', instant_id, root_empresa),
+        
 
         # --- Cuentas del EEFF Flujos de Efectivo  (IFRS)
             #-Flujo de Operación:
         'CashFlowFromOperatingActivities' : buscar_elemento('CashFlowsFromUsedInOperatingActivities', duration_id, root_empresa),
             #-Flujo de Inversión
         'PurchaseOfPropertyPlantAndEquipment' : buscar_elemento('PurchaseOfPropertyPlantAndEquipmentClassifiedAsInvestingActivities', duration_id, root_empresa),
-        'PurchaseOfIntangibleAssets' : buscar_elemento('PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities', duration_id, root_empresa)
+        'PurchaseOfIntangibleAssets' : buscar_elemento('PurchaseOfIntangibleAssetsClassifiedAsInvestingActivities', duration_id, root_empresa),
+        'Depreciation&Amortisation': buscar_elemento('AdjustmentsForDepreciationAndAmortisationExpense', duration_id, root_empresa)
             }
     return datos
 
@@ -102,7 +103,7 @@ def calcular_ratios_de_extraer_source_data_f2(diccionario_fuente_generado):
 
     
     #-----------------Test: para ver las variables año a año:--------------
-    print(f"Costos financieros : {liabilities}")
+    print(f"DEPRECIACIÓN  : {depreciation_and_amortisation}")
     #print(f"Equity: {equity}")
     #roe = net_income/equity
     #print(f"Roe: type|{type(roe)} | {roe}")
